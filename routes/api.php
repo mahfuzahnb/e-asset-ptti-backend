@@ -11,24 +11,42 @@ use App\Http\Controllers\Api\ItemStatusController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\StockController;
 use App\Http\Controllers\Api\StockMovementController;
+use App\Http\Controllers\Api\StockDetailController;
+use App\Http\Controllers\Api\ConsumableController;
+use App\Http\Controllers\Api\ConsumableMovementController;
+use App\Http\Controllers\Api\ConsumableDistributionController;
+use App\Http\Controllers\Api\UnitController;
 use Illuminate\Support\Facades\Route;
 
 Route::apiResource('items', ItemController::class);
 Route::apiResource('categories', CategoryController::class);
 Route::apiResource('types', TypeController::class);
+Route::apiResource('units', UnitController::class);
 
 Route::apiResource('item-statuses', ItemStatusController::class);
 
 Route::apiResource('locations', LocationController::class);
+
 Route::prefix('stocks')->group(function () {
     Route::get('/', [StockController::class, 'index']);
     Route::get('/{stock}', [StockController::class, 'show']);
 });
 
+Route::apiResource('consumables', ConsumableController::class)->only(['index', 'show', 'update']);
+Route::apiResource('consumable-movements', ConsumableMovementController::class)->only(['index', 'show']);
+
 Route::prefix('stock-movements')->group(function () {
     Route::get('/', [StockMovementController::class, 'index']);
     Route::get('/{stockMovement}', [StockMovementController::class, 'show']);
 });
+
+Route::apiResource('stock-details', StockDetailController::class);
+
+// Route::post('/consumables/{consumable}/distribute', [ConsumableDistributionController::class, 'store']);
+Route::post('consumables/{consumable}/distribute', [ConsumableDistributionController::class, 'distribute']);
+    Route::get('consumables/{consumable}/distribution-history', [ConsumableDistributionController::class, 'history']);
+    Route::get('consumable-distributions', [ConsumableDistributionController::class, 'index']);
+    
 
 Route::get('types-all', [TypeController::class, 'all']);
 Route::get('categories-all', [CategoryController::class, 'all']);
@@ -123,3 +141,4 @@ Route::prefix('purchases')->group(function () {
     // Dropdown item
     Route::get('/items/dropdown', [PurchaseController::class, 'getItems']); 
 });
+

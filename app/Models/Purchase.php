@@ -13,7 +13,7 @@ class Purchase extends Model
     protected $fillable = [
         'id_item',
         'quantity',
-        'price',
+        'total_price',
         'unit_price',
         'date',
         'method',
@@ -29,7 +29,7 @@ class Purchase extends Model
         'evidence' => 'array',
         'date' => 'date',
         'warranty_date' => 'date',
-        'price' => 'decimal:2',
+        'total_price' => 'decimal:2',
         'unit_price' => 'decimal:2',
         'quantity' => 'integer',
     ];
@@ -48,8 +48,8 @@ class Purchase extends Model
         parent::boot();
 
         static::saving(function ($purchase) {
-            if ($purchase->price && $purchase->quantity && $purchase->quantity > 0) {
-                $purchase->unit_price = $purchase->price / $purchase->quantity;
+            if ($purchase->total_price && $purchase->quantity && $purchase->quantity > 0) {
+                $purchase->unit_price = $purchase->total_price / $purchase->quantity;
             }
         });
     }
@@ -115,11 +115,11 @@ class Purchase extends Model
     }
 
     /**
-     * Accessor for formatted price
+     * Accessor for formatted total price
      */
-    public function getFormattedPriceAttribute()
+    public function getFormattedTotalPriceAttribute()
     {
-        return 'Rp ' . number_format($this->price, 0, ',', '.');
+        return 'Rp ' . number_format($this->total_price, 0, ',', '.');
     }
 
     /**

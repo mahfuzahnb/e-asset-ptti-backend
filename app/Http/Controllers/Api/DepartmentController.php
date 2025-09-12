@@ -18,7 +18,7 @@ class DepartmentController extends Controller
         try {
             $perPage = $request->get('per_page', 10);
             $perPage = min($perPage, 100); // Limit max items per page
-            
+
             $query = Department::query();
 
             // Handle soft deletes filter
@@ -41,7 +41,7 @@ class DepartmentController extends Controller
                 $searchTerm = $request->get('search');
                 $query->where(function ($q) use ($searchTerm) {
                     $q->where('name', 'ILIKE', '%' . $searchTerm . '%')
-                      ->orWhere('description', 'ILIKE', '%' . $searchTerm . '%');
+                        ->orWhere('description', 'ILIKE', '%' . $searchTerm . '%');
                 });
             }
 
@@ -52,7 +52,6 @@ class DepartmentController extends Controller
             $departments = $query->paginate($perPage);
 
             return response()->json($departments);
-
         } catch (\Exception $e) {
             return response()->json([
                 'message' => 'Failed to fetch departments',
@@ -83,7 +82,6 @@ class DepartmentController extends Controller
                 'message' => 'Department created successfully',
                 'data' => $department
             ], 201);
-
         } catch (ValidationException $e) {
             return response()->json([
                 'message' => 'Validation failed',
@@ -104,7 +102,7 @@ class DepartmentController extends Controller
     {
         try {
             $query = Department::query();
-            
+
             // Handle soft deletes for show
             if ($request->has('trashed') && $request->get('trashed') === 'with') {
                 $query->withTrashed();
@@ -115,7 +113,6 @@ class DepartmentController extends Controller
             return response()->json([
                 'data' => $department
             ]);
-
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json([
                 'message' => 'Department not found'
@@ -150,7 +147,6 @@ class DepartmentController extends Controller
                 'message' => 'Department updated successfully',
                 'data' => $department->fresh()
             ]);
-
         } catch (ValidationException $e) {
             return response()->json([
                 'message' => 'Validation failed',
@@ -170,20 +166,11 @@ class DepartmentController extends Controller
     public function destroy(Department $department): JsonResponse
     {
         try {
-            // Check if department has related data (employees, etc.)
-            // You can add additional checks here if needed
-            // if ($department->employees()->count() > 0) {
-            //     return response()->json([
-            //         'message' => 'Cannot delete department with active employees'
-            //     ], 422);
-            // }
-
-            $department->delete(); // This will soft delete if using SoftDeletes trait
+            $department->delete();
 
             return response()->json([
                 'message' => 'Department moved to trash successfully'
             ], 200);
-
         } catch (\Exception $e) {
             return response()->json([
                 'message' => 'Failed to delete department',
@@ -205,7 +192,6 @@ class DepartmentController extends Controller
                 'message' => 'Department restored successfully',
                 'data' => $department->fresh()
             ]);
-
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json([
                 'message' => 'Trashed department not found'
@@ -225,20 +211,11 @@ class DepartmentController extends Controller
     {
         try {
             $department = Department::onlyTrashed()->findOrFail($id);
-            
-            // Additional checks before permanent deletion
-            // if ($department->employees()->withTrashed()->count() > 0) {
-            //     return response()->json([
-            //         'message' => 'Cannot permanently delete department with employee history'
-            //     ], 422);
-            // }
-
             $department->forceDelete();
 
             return response()->json([
                 'message' => 'Department permanently deleted'
             ], 200);
-
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json([
                 'message' => 'Trashed department not found'
@@ -266,7 +243,6 @@ class DepartmentController extends Controller
             return response()->json([
                 'data' => $stats
             ]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'message' => 'Failed to fetch department statistics',
@@ -293,7 +269,6 @@ class DepartmentController extends Controller
             return response()->json([
                 'message' => "Successfully restored {$count} departments"
             ]);
-
         } catch (ValidationException $e) {
             return response()->json([
                 'message' => 'Validation failed',
@@ -337,7 +312,6 @@ class DepartmentController extends Controller
             return response()->json([
                 'message' => "Successfully deleted {$count} departments permanently"
             ]);
-
         } catch (ValidationException $e) {
             return response()->json([
                 'message' => 'Validation failed',

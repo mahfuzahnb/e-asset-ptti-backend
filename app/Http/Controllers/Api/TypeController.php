@@ -11,19 +11,6 @@ class TypeController extends Controller
     /**
      * Display a listing of the resource.
      */
-    // public function index(Request $request)
-    // {
-    //     $query = Type::query();
-
-    //     // Fitur Pencarian
-    //     if ($request->has('search')) {
-    //         $query->where('name', 'ILIKE', '%' . $request->search . '%');
-    //     }
-
-    //     $types = $query->paginate(10);
-    //     return response()->json($types);
-    // }
-
     public function index(Request $request)
     {
         $query = Type::query();
@@ -53,6 +40,7 @@ class TypeController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|unique:types,name',
+            'usage_time' => 'nullable|integer|min:0', // opsional
         ]);
 
         $type = Type::create($validated);
@@ -74,6 +62,7 @@ class TypeController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|unique:types,name,' . $type->id,
+            'usage_time' => 'nullable|integer|min:0', // opsional
         ]);
 
         $type->update($validated);

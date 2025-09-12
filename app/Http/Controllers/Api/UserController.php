@@ -1,98 +1,5 @@
 <?php
 
-// namespace App\Http\Controllers\Api;
-
-// use App\Http\Controllers\Controller;
-// use App\Models\User;
-// use Illuminate\Http\Request;
-// use Illuminate\Support\Facades\Hash;
-
-// class UserController extends Controller
-// {
-//     public function index(Request $request)
-//     {
-//         // Ambil query parameter
-//         $search = $request->query('search'); // search by username or employee name
-//         $role = $request->query('role');     // filter by role
-
-//         // Query builder
-//         $query = User::with('employee');
-
-//         // Filter search
-//         if ($search) {
-//             $query->where(function ($q) use ($search) {
-//                 $q->where('username', 'like', "%{$search}%")
-//                     ->orWhereHas('employee', function ($q2) use ($search) {
-//                         $q2->where('name', 'like', "%{$search}%");
-//                     });
-//             });
-//         }
-
-//         // Filter by role
-//         if ($role) {
-//             $query->where('role', $role);
-//         }
-
-//         // Pagination
-//         $users = $query->paginate(10);
-
-//         return response()->json($users);
-//     }
-
-
-//     public function store(Request $request)
-//     {
-//         $validated = $request->validate([
-//             'id_employee' => 'required|exists:employees,id',
-//             'username' => 'required|string|unique:users,username',
-//             'email' => 'required|email|unique:users,email',
-//             'password' => 'required|string|min:6',
-//             'role' => 'required|in:admin,manager,user',
-//             'is_active' => 'boolean',
-//         ]);
-
-//         $validated['password'] = Hash::make($validated['password']);
-//         $user = User::create($validated);
-//         return response()->json($user, 201);
-//     }
-
-//     public function show(User $user)
-//     {
-//         return response()->json($user->load('employee'));
-//     }
-
-//     public function update(Request $request, User $user)
-//     {
-//         $validated = $request->validate([
-//             'id_employee' => 'required|exists:employees,id',
-//             'username' => 'required|string|unique:users,username,' . $user->id,
-//             'email' => 'required|email|unique:users,email,' . $user->id,
-//             'password' => 'nullable|string|min:6',
-//             'role' => 'required|in:admin,manager,user',
-//             'is_active' => 'boolean',
-//         ]);
-
-//         if (isset($validated['password'])) {
-//             $validated['password'] = Hash::make($validated['password']);
-//         }
-
-//         $user->update($validated);
-//         return response()->json($user);
-//     }
-
-//     public function destroy(User $user)
-//     {
-//         $user->delete();
-//         return response()->json(null, 204);
-//     }
-// }
-
-
-
-
-
-
-
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
@@ -104,7 +11,6 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class UserController extends Controller
 {
-    /** List users */
     public function index(Request $request)
     {
         $search = $request->query('search');
@@ -112,6 +18,7 @@ class UserController extends Controller
         $includeDeleted = $request->boolean('include_deleted');
         $onlyDeleted = $request->boolean('only_deleted');
         $perPage = $request->query('limit', 10);
+        $all = $request->boolean('all'); // Tambahkan parameter 'all'
 
         $query = User::with('employee');
 
@@ -129,11 +36,24 @@ class UserController extends Controller
             $query->byRole($role);
         }
 
-        $users = $query->orderBy('created_at', 'desc')->paginate($perPage);
+        $query->orderBy('created_at', 'desc');
+
+        // Jika parameter 'all' true, return semua data tanpa pagination
+        if ($all) {
+            $users = $query->get();
+
+            return response()->json([
+                'success' => true,
+                'data' => $users, // Langsung return array users
+            ]);
+        }
+
+        // Jika tidak, gunakan pagination seperti biasa
+        $users = $query->paginate($perPage);
 
         return response()->json([
             'success' => true,
-            'data' => $users,
+            'data' => $users, // Return paginated data
         ]);
     }
 

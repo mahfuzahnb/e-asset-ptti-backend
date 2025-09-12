@@ -11,35 +11,21 @@ class CategoryController extends Controller
     /**
      * Display a listing of the resource.
      */
-    // public function index(Request $request)
-    // {
-    //     $query = Category::query();
-
-    //     // Fitur Pencarian
-    //     if ($request->has('search')) {
-    //         $query->where('name', 'ILIKE', '%' . $request->search . '%');
-    //     }
-
-    //     $categories = $query->paginate(10);
-    //     return response()->json($categories);
-    // }
-
     public function index(Request $request)
-{
-    $query = Category::query();
+    {
+        $query = Category::query();
 
-    if ($request->has('search')) {
-        $search = strtolower($request->search);
-        $query->whereRaw('LOWER(name) LIKE ?', ["%{$search}%"]);
+        if ($request->has('search')) {
+            $search = strtolower($request->search);
+            $query->whereRaw('LOWER(name) LIKE ?', ["%{$search}%"]);
+        }
+
+        if ($request->has('limit')) {
+            return response()->json($query->limit($request->limit)->get());
+        }
+
+        return response()->json($query->paginate(10));
     }
-
-    if ($request->has('limit')) {
-        return response()->json($query->limit($request->limit)->get());
-    }
-
-    return response()->json($query->paginate(10));
-}
-
 
     public function all()
     {

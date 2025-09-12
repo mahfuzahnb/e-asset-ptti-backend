@@ -11,6 +11,10 @@ class Type extends Model
 
     protected $guarded = [];
 
+    protected $casts = [
+        'usage_time' => 'integer', // opsional
+    ];
+
     public function items()
     {
         return $this->hasMany(Item::class, 'id_type');

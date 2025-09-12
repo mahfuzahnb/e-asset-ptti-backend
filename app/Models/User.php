@@ -90,6 +90,11 @@ class User extends Authenticatable
         return $this->belongsTo(Employee::class, 'id_employee');
     }
 
+    public function department()
+    {
+        return $this->belongsTo(Department::class, 'department_id');
+    }
+
     /** Accessors */
     public function getStatusLabelAttribute(): string
     {
@@ -121,10 +126,10 @@ class User extends Authenticatable
     {
         return $query->where(function ($q) use ($search) {
             $q->where('username', 'like', "%{$search}%")
-              ->orWhere('email', 'like', "%{$search}%")
-              ->orWhereHas('employee', function ($q2) use ($search) {
-                  $q2->where('name', 'like', "%{$search}%");
-              });
+                ->orWhere('email', 'like', "%{$search}%")
+                ->orWhereHas('employee', function ($q2) use ($search) {
+                    $q2->where('name', 'like', "%{$search}%");
+                });
         });
     }
 }
